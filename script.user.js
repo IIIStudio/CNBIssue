@@ -335,19 +335,11 @@
             font-weight: 500;
             box-shadow: 3px 3px 0 rgba(0,0,0,0.5);
         }
-        #cnb-selection-tooltip button {
+        #cnb-selection-tooltip .cnb-selection-hint {
             margin-left: 10px;
-            padding: 1px 12px;
-            background: #fff;
-            color: #000;
-            border: 2px solid #fff;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.1s ease;
-        }
-        #cnb-selection-tooltip button:hover {
-            background: #000;
-            color: #fff;
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 0.75;
         }
 
         @keyframes spin {
@@ -1249,29 +1241,10 @@
         tooltip.className = 'cnb-selection-tooltip';
         tooltip.innerHTML = `
             请点击选择页面区域 (将转换为Markdown格式)
-            <button id="cnb-confirm-selection">确认选择</button>
-            <button id="cnb-cancel-selection">取消</button>
+            <span class="cnb-selection-hint">回车确定 ESC取消</span>
         `;
         tooltip.id = 'cnb-selection-tooltip';
         document.body.appendChild(tooltip);
-
-        // 添加事件监听
-        const confirmBtn = tooltip.querySelector('#cnb-confirm-selection');
-        const cancelBtn = tooltip.querySelector('#cnb-cancel-selection');
-
-        confirmBtn.addEventListener('click', () => {
-            if (state.selectedElements && state.selectedElements.size > 0) {
-                showIssueDialog(Array.from(state.selectedElements));
-            } else {
-                GM_notification({
-                    text: '请先选择区域（支持 Ctrl+点击多选）',
-                    title: 'CNB Issue工具',
-                    timeout: 3000
-                });
-            }
-        });
-
-        cancelBtn.addEventListener('click', stopAreaSelection);
 
         // 添加鼠标移动和点击事件（使用捕获阶段，防止页面 stopPropagation 拦截）
         document.addEventListener('mouseover', handleMouseOver, true);
@@ -1343,6 +1316,7 @@
     // 处理元素点击
     function handleElementClick(e) {
         if (!state.selecting) return;
+        if (e.target.closest && e.target.closest('#cnb-selection-tooltip')) return;
 
         e.preventDefault();
         e.stopPropagation();
@@ -1377,27 +1351,8 @@
             const className = element.className ? ` class="${element.className.split(' ')[0]}"` : '';
             tooltip.innerHTML = `
                 已选择: &lt;${tagName}${className}&gt; (将转换为Markdown)
-                <button id="cnb-confirm-selection">确认选择</button>
-                <button id="cnb-cancel-selection">取消</button>
+                <span class="cnb-selection-hint">回车确定 ESC取消</span>
             `;
-
-            // 重新绑定事件
-            const confirmBtn = tooltip.querySelector('#cnb-confirm-selection');
-            const cancelBtn = tooltip.querySelector('#cnb-cancel-selection');
-
-            confirmBtn.addEventListener('click', () => {
-                if (state.selectedElements && state.selectedElements.size > 0) {
-                    showIssueDialog(Array.from(state.selectedElements));
-                } else if (typeof GM_notification === 'function') {
-                    GM_notification({
-                        text: '请先选择区域（支持 Ctrl+点击多选）',
-                        title: 'CNB Issue工具',
-                        timeout: 3000
-                    });
-                }
-            });
-
-            cancelBtn.addEventListener('click', stopAreaSelection);
         }
     }
 
