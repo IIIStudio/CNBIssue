@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CNB Issue 网页内容收藏工具
 // @namespace    https://cnb.cool/IIIStudio/Greasemonkey/CNBIssue/
-// @version      1.7
+// @version      1.8
 // @description  在任意网页上选择页面区域，一键将选中内容从 HTML 转为 Markdown，按"页面信息 + 选择的内容"的格式展示，并可直接通过 CNB 接口创建 Issue。支持链接、图片、代码块/行内代码、标题、列表、表格、引用等常见结构的 Markdown 转换。
 // @author       IIIStudio
 // @match        *://*/*
@@ -3041,30 +3041,51 @@ ${escapeHtml(selectedContent)}</textarea>
                 border-bottom: 2px solid #000;
                 background: #000;
                 cursor: move;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                padding: 0 6px;
+                box-sizing: border-box;
             }
             .cnb-clipwin-close {
-                position: absolute;
-                right: 6px; top: 3px;
                 border: none; background: transparent;
                 color: #fff; font-size: 18px; line-height: 1;
                 cursor: pointer;
                 padding: 0 4px;
+                flex-shrink: 0;
             }
             .cnb-clipwin-pin {
-                position: absolute;
-                right: 30px; top: 5px;
+                margin-left: auto;
                 border: none; background: transparent;
                 color: #fff; line-height: 1;
                 cursor: pointer;
                 padding: 2px;
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
             }
+            .cnb-clipwin-settings {
+                border: none; background: transparent;
+                color: #fff; line-height: 1;
+                cursor: pointer;
+                padding: 2px;
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
+                opacity: 0.75;
+                transition: opacity 0.15s ease;
+            }
+            .cnb-clipwin-settings:hover { opacity: 1; color: #ccc; }
             .cnb-clipwin-title {
-                position: absolute;
-                left: 6px; top: 6px;
                 border: none; background: transparent;
                 color: #fff; line-height: 1; font-size: 11px; font-weight: 600;
                 text-transform: uppercase;
                 pointer-events: auto;
+                flex: 1 1 auto;
+                min-width: 0;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
             .cnb-clipwin-title a { color: #fff; text-decoration: none; }
             .cnb-clipwin-title a:hover { text-decoration: underline; }
@@ -3237,12 +3258,275 @@ ${escapeHtml(selectedContent)}</textarea>
             .cnb-tab-inline.active { background: #000; color: #fff; }
             .cnb-tab-inline:focus { outline: none; }
         `);
+
+        addStyleOnce('clipwin-edit-dialog', `
+            .cnb-clipwin-edit-overlay { z-index: 2147483646 !important; }
+            .cnb-issue-dialog.cnb-clipwin-edit-dialog {
+                z-index: 2147483647 !important;
+                width: min(720px, 92vw) !important;
+                min-width: 0 !important;
+                max-width: 92vw !important;
+                max-height: 86vh !important;
+                padding: 0 !important;
+                display: flex !important;
+                flex-direction: column;
+                overflow: hidden !important;
+                background: #fff !important;
+                border: 2px solid #000 !important;
+                box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85) !important;
+            }
+            .cnb-clip-edit-header {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 11px 16px;
+                background: #000;
+                color: #fff;
+            }
+            .cnb-clip-edit-title {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 12px !important;
+                font-weight: 700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                color: #fff;
+            }
+            .cnb-clip-edit-badge {
+                padding: 1px 6px;
+                border: 1px solid rgba(255, 255, 255, 0.4);
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0;
+                color: rgba(255, 255, 255, 0.9);
+            }
+            .cnb-clip-edit-close {
+                border: none;
+                background: transparent;
+                color: #fff;
+                font-size: 20px;
+                line-height: 1;
+                padding: 0 2px;
+                cursor: pointer;
+                opacity: 0.65;
+                transition: opacity 0.15s ease;
+            }
+            .cnb-clip-edit-close:hover { opacity: 1; }
+            .cnb-clip-edit-body {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow: auto;
+                padding: 14px 16px 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            .cnb-clip-edit-field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            .cnb-clip-edit-label-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-label {
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.6px;
+                color: #777;
+                text-transform: uppercase;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-add-tag {
+                flex-shrink: 0;
+                padding: 3px 10px;
+                border: 1px solid #000;
+                background: #fff;
+                color: #000;
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.3;
+                cursor: pointer;
+                transition: all 0.12s ease;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-add-tag:hover {
+                background: #000;
+                color: #fff;
+            }
+            .cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control {
+                height: 36px !important;
+                padding: 6px 10px !important;
+                border: 1px solid #d9d9d9 !important;
+                background: #fff !important;
+                box-shadow: none !important;
+                font-size: 13px !important;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+            }
+            .cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control:focus {
+                border-color: #000 !important;
+                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08) !important;
+            }
+            .cnb-clip-edit-sections {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .cnb-clip-edit-empty {
+                padding: 18px 12px;
+                border: 1px dashed #ccc;
+                color: #999;
+                font-size: 12px !important;
+                text-align: center !important;
+            }
+            .cnb-clip-edit-section {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                padding: 8px 10px 10px;
+                border: 1px solid #e6e6e6;
+                border-left: 3px solid #000;
+                background: #fbfbfb;
+            }
+            .cnb-clip-edit-section-head {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name {
+                flex: 1 1 auto;
+                width: auto !important;
+                min-width: 0;
+                height: 32px !important;
+                margin: 0 !important;
+                padding: 4px 8px !important;
+                border: 1px solid transparent !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                font-size: 13px !important;
+                font-weight: 700 !important;
+                color: #111 !important;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:hover {
+                background: #fff !important;
+                border-color: #e0e0e0 !important;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:focus {
+                background: #fff !important;
+                border-color: #000 !important;
+                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06) !important;
+            }
+            .cnb-clip-edit-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input {
+                flex: 1 1 auto;
+                width: auto !important;
+                min-width: 0;
+                min-height: 32px !important;
+                height: auto;
+                margin: 0 !important;
+                padding: 7px 9px !important;
+                border: 1px solid #e3e3e3 !important;
+                background: #fff !important;
+                box-shadow: none !important;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+                font-size: 12px !important;
+                line-height: 1.5 !important;
+                resize: none !important;
+                overflow: hidden;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+            }
+            .cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input:focus {
+                border-color: #000 !important;
+                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08) !important;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-del {
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid transparent;
+                background: transparent;
+                color: #999;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1;
+                cursor: pointer;
+                box-shadow: none;
+                transition: all 0.12s ease;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-del:hover {
+                background: #f0f0f0;
+                color: #000;
+                border-color: #e0e0e0;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-del-section {
+                height: 28px;
+                padding: 0 8px;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-del-item {
+                width: 28px;
+                height: 32px;
+                font-size: 16px;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-add-item {
+                align-self: flex-start;
+                padding: 4px 12px;
+                border: 1px dashed #bbb;
+                background: transparent;
+                color: #666;
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.3;
+                cursor: pointer;
+                transition: all 0.12s ease;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-add-item:hover {
+                border-style: solid;
+                border-color: #000;
+                background: #fff;
+                color: #000;
+            }
+            .cnb-clip-edit-footer {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 10px 16px;
+                border-top: 1px solid #eee;
+                background: #fafafa;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-tip {
+                font-size: 11px !important;
+                color: #999;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons {
+                margin-top: 0 !important;
+            }
+            .cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons > button {
+                padding: 6px 16px !important;
+            }
+        `);
     }
 
     function buildClipboardHtml() {
         return `
             <div class="cnb-clipwin-header">
                 <div class="cnb-clipwin-title">剪贴板</div>
+                <button class="cnb-clipwin-settings" title="编辑剪贴板 Issue">
+                    <svg width="13" height="13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
                 <button class="cnb-clipwin-pin" title="固定/取消固定">
                     <svg class="menuBar-Btn_Icon" width="15" height="15" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 53.011 53.011">
                         <path class="menuBar-Btn_Icon-pin" d="M52.963 21.297c-.068-.33-.297-.603-.61-.727-8.573-3.416-16.172-.665-18.36.288L19.113 8.2C19.634 3.632 17.17.508 17.06.372c-.18-.22-.442-.356-.725-.372-.282-.006-.56.09-.76.292L.32 15.546c-.202.2-.308.48-.29.765.015.285.152.55.375.727 2.775 2.202 6.35 2.167 7.726 2.055l12.722 14.953c-.868 2.23-3.52 10.27-.307 18.337.124.313.397.54.727.61.067.013.135.02.202.02.263 0 .518-.104.707-.293l14.57-14.57 13.57 13.57c.196.194.452.292.708.292s.512-.098.707-.293c.39-.392.39-1.024 0-1.415l-13.57-13.57 14.527-14.528c.237-.238.34-.58.27-.91zm-17.65 15.458L21.89 50.18c-2.437-8.005.993-15.827 1.03-15.91.158-.352.1-.764-.15-1.058L9.31 17.39c-.19-.225-.473-.352-.764-.352-.05 0-.103.004-.154.013-.036.007-3.173.473-5.794-.954l13.5-13.5c.604 1.156 1.39 3.26.964 5.848-.058.346.07.697.338.924l15.785 13.43c.31.262.748.31 1.105.128.077-.04 7.378-3.695 15.87-1.017L35.313 36.754z"></path>
@@ -3408,6 +3692,295 @@ ${escapeHtml(selectedContent)}</textarea>
         fixDialogPosition(dialog);
     }
 
+    // 把剪贴板 Markdown 解析为结构：{ sections: [{ name, items: [] }] }
+    //   - `## 标签` 作为分区；代码块（```）与其余段落作为内容块
+    function parseClipboardStructure(markdown) {
+        const text = String(markdown == null ? '' : markdown).replace(/\r\n/g, '\n');
+        const sections = [];
+        let current = { name: '', items: [] };
+
+        const flushBody = (body) => {
+            const fenceRe = /```[^\n]*\n([\s\S]*?)```/g;
+            let lastIndex = 0;
+            let match;
+            const pushText = (raw) => {
+                String(raw || '')
+                    .split(/\n\s*\n/)
+                    .map(part => part.replace(/^\n+|\n+$/g, ''))
+                    .filter(part => part.trim().length > 0)
+                    .forEach(part => current.items.push(part));
+            };
+            while ((match = fenceRe.exec(body)) !== null) {
+                pushText(body.slice(lastIndex, match.index));
+                const code = String(match[1] || '').replace(/\n$/, '');
+                if (code.trim().length > 0) current.items.push(code);
+                lastIndex = fenceRe.lastIndex;
+            }
+            pushText(body.slice(lastIndex));
+        };
+
+        let buffer = [];
+        let inFence = false;
+        text.split('\n').forEach(line => {
+            if (/^\s*```/.test(line)) inFence = !inFence;
+            const h2 = !inFence ? line.match(/^##\s+(.+?)\s*#*\s*$/) : null;
+            if (h2) {
+                flushBody(buffer.join('\n'));
+                if (current.name || current.items.length > 0) sections.push(current);
+                current = { name: h2[1].trim(), items: [] };
+                buffer = [];
+                return;
+            }
+            buffer.push(line);
+        });
+        flushBody(buffer.join('\n'));
+        if (current.name || current.items.length > 0) sections.push(current);
+
+        return sections;
+    }
+
+    // 把结构化数据转回剪贴板 Markdown（每个内容块输出为 ``` 代码块）
+    function buildClipboardMarkdown(sections) {
+        const blocks = [];
+        (sections || []).forEach(section => {
+            const name = String((section && section.name) || '').trim();
+            const items = (section && Array.isArray(section.items)) ? section.items : [];
+            const itemBlocks = items
+                .map(item => String(item == null ? '' : item).replace(/\r\n/g, '\n'))
+                .filter(item => item.trim().length > 0)
+                .map(item => '```\n' + item + '\n```');
+            if (!name && itemBlocks.length === 0) return;
+            const parts = [];
+            if (name) parts.push('## ' + name);
+            parts.push(...itemBlocks);
+            blocks.push(parts.join('\n\n'));
+        });
+        return blocks.join('\n\n');
+    }
+
+    // 编辑剪贴板对应的 Issue（标题 + 标签/内容结构化编辑，保存时转为 Markdown）
+    //   data: 已缓存的 Issue 数据，缺失时自动拉取
+    function openClipboardIssueEditor(issueNum, data, onSaved, onClosed) {
+        if (!CONFIG.repoPath || !CONFIG.accessToken) {
+            notifyUser('请先在设置中配置仓库路径与访问令牌');
+            return;
+        }
+
+        const num = String(issueNum || '').trim();
+        if (!num) {
+            notifyUser('未配置剪贴板位置');
+            return;
+        }
+
+        const modal = openModal('clipEdit', {
+            className: 'cnb-issue-dialog cnb-clipwin-edit-dialog',
+            overlayClass: 'cnb-issue-overlay cnb-clipwin-edit-overlay',
+            escClose: true,
+            html: `
+                <div class="cnb-clip-edit-header">
+                    <div class="cnb-clip-edit-title">编辑剪贴板 Issue <span class="cnb-clip-edit-badge">#${escapeHtml(num)}</span></div>
+                    <button type="button" class="cnb-clip-edit-close" title="关闭">×</button>
+                </div>
+                <div class="cnb-clip-edit-body">
+                    <div class="cnb-clip-edit-field">
+                        <label class="cnb-clip-edit-label">标题</label>
+                        <input class="cnb-control" type="text" id="cnb-clip-edit-title" placeholder="输入Issue标题">
+                    </div>
+                    <div class="cnb-clip-edit-field">
+                        <div class="cnb-clip-edit-label-row">
+                            <span class="cnb-clip-edit-label">标签与内容</span>
+                            <button type="button" class="cnb-clip-edit-add-tag" id="cnb-clip-add-section">+ 添加标签</button>
+                        </div>
+                        <div class="cnb-clip-edit-sections" id="cnb-clip-edit-sections"></div>
+                    </div>
+                </div>
+                <div class="cnb-clip-edit-footer">
+                    <span class="cnb-clip-edit-tip">保存时自动转换为 Markdown</span>
+                    <div class="cnb-issue-dialog-buttons">
+                        <button type="button" class="cnb-issue-btn-cancel">取消</button>
+                        <button type="button" class="cnb-issue-btn-confirm">保存修改</button>
+                    </div>
+                </div>
+            `,
+            onClose: () => {
+                if (typeof onClosed === 'function') onClosed();
+            }
+        });
+        const { dialog, close } = modal;
+
+        const titleInput = dialog.querySelector('#cnb-clip-edit-title');
+        const sectionsEl = dialog.querySelector('#cnb-clip-edit-sections');
+        const addSectionBtn = dialog.querySelector('#cnb-clip-add-section');
+        const closeBtn = dialog.querySelector('.cnb-clip-edit-close');
+        const cancelBtn = dialog.querySelector('.cnb-issue-btn-cancel');
+        const saveBtn = dialog.querySelector('.cnb-issue-btn-confirm');
+
+        let sections = [];
+
+        const focusLast = (selector) => {
+            const cards = sectionsEl.querySelectorAll('.cnb-clip-edit-section');
+            const lastCard = cards[cards.length - 1];
+            if (!lastCard) return;
+            const els = lastCard.querySelectorAll(selector);
+            const el = els[els.length - 1];
+            if (el) el.focus();
+        };
+
+        const autoSize = (textarea) => {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(32, textarea.scrollHeight + 2) + 'px';
+        };
+
+        const renderSections = () => {
+            sectionsEl.innerHTML = '';
+            if (sections.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'cnb-clip-edit-empty';
+                empty.textContent = '暂无内容，点击「+ 添加标签」开始添加';
+                sectionsEl.appendChild(empty);
+                return;
+            }
+
+            sections.forEach((section, sIndex) => {
+                const card = document.createElement('div');
+                card.className = 'cnb-clip-edit-section';
+
+                const head = document.createElement('div');
+                head.className = 'cnb-clip-edit-section-head';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'cnb-control cnb-clip-edit-section-name';
+                nameInput.placeholder = '标签名（如 Docker）';
+                nameInput.value = section.name || '';
+                nameInput.addEventListener('input', () => { section.name = nameInput.value; });
+                head.appendChild(nameInput);
+
+                const delSectionBtn = document.createElement('button');
+                delSectionBtn.type = 'button';
+                delSectionBtn.className = 'cnb-clip-edit-del cnb-clip-edit-del-section';
+                delSectionBtn.textContent = '删除标签';
+                delSectionBtn.title = '删除该标签及其内容';
+                delSectionBtn.addEventListener('click', () => {
+                    sections.splice(sIndex, 1);
+                    renderSections();
+                });
+                head.appendChild(delSectionBtn);
+                card.appendChild(head);
+
+                (section.items || []).forEach((item, iIndex) => {
+                    const row = document.createElement('div');
+                    row.className = 'cnb-clip-edit-item';
+
+                    const textarea = document.createElement('textarea');
+                    textarea.className = 'cnb-control cnb-clip-edit-item-input';
+                    textarea.rows = 1;
+                    textarea.placeholder = '内容（支持多行）';
+                    textarea.value = item == null ? '' : String(item);
+                    textarea.addEventListener('input', () => {
+                        section.items[iIndex] = textarea.value;
+                        autoSize(textarea);
+                    });
+                    row.appendChild(textarea);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'cnb-clip-edit-del cnb-clip-edit-del-item';
+                    delBtn.textContent = '×';
+                    delBtn.title = '删除这条内容';
+                    delBtn.addEventListener('click', () => {
+                        section.items.splice(iIndex, 1);
+                        renderSections();
+                    });
+                    row.appendChild(delBtn);
+                    card.appendChild(row);
+                });
+
+                const addItemBtn = document.createElement('button');
+                addItemBtn.type = 'button';
+                addItemBtn.className = 'cnb-clip-edit-add-item';
+                addItemBtn.textContent = '+ 添加内容';
+                addItemBtn.addEventListener('click', () => {
+                    if (!Array.isArray(section.items)) section.items = [];
+                    section.items.push('');
+                    renderSections();
+                    focusLast('.cnb-clip-edit-item-input');
+                });
+                card.appendChild(addItemBtn);
+
+                sectionsEl.appendChild(card);
+
+                // 挂载后按内容自适应高度
+                card.querySelectorAll('.cnb-clip-edit-item-input').forEach(autoSize);
+            });
+        };
+
+        addSectionBtn.addEventListener('click', () => {
+            sections.push({ name: '', items: [''] });
+            renderSections();
+            focusLast('.cnb-clip-edit-section-name');
+        });
+
+        const applyData = (issueData) => {
+            titleInput.value = (issueData && typeof issueData.title === 'string') ? issueData.title : '';
+            sections = parseClipboardStructure(issueData && issueData.body);
+            renderSections();
+        };
+
+        if (data) {
+            applyData(data);
+        } else {
+            titleInput.disabled = true;
+            saveBtn.disabled = true;
+            const loading = document.createElement('div');
+            loading.className = 'cnb-clip-edit-empty';
+            loading.textContent = '加载中…';
+            sectionsEl.appendChild(loading);
+            apiRequest({
+                method: 'GET',
+                path: `${CONFIG.issueEndpoint}/${encodeURIComponent(num)}`,
+                accept: 'application/json'
+            }, function(err, issueData) {
+                titleInput.disabled = false;
+                saveBtn.disabled = false;
+                if (err) {
+                    sections = [];
+                    renderSections();
+                    notifyUser(`加载失败：${err.message}`, 5000);
+                    return;
+                }
+                applyData(issueData);
+            });
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', close);
+        cancelBtn.addEventListener('click', close);
+
+        saveBtn.addEventListener('click', () => {
+            const title = String(titleInput.value || '').trim();
+            if (!title) {
+                notifyUser('请输入Issue标题');
+                titleInput.focus();
+                return;
+            }
+
+            const body = buildClipboardMarkdown(sections);
+            setButtonBusy(saveBtn, '保存中...');
+            updateIssue(num, { title, body }, [], (ok) => {
+                if (!ok) {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '保存修改';
+                    return;
+                }
+                close();
+                if (typeof onSaved === 'function') onSaved({ title, body });
+            });
+        });
+
+        titleInput.focus();
+        titleInput.select();
+    }
+
     // 剪贴板弹窗：展示配置的 Issue 内容
     function openClipboardWindow() {
         if (!CONFIG.repoPath || !CONFIG.accessToken) {
@@ -3497,6 +4070,7 @@ ${escapeHtml(selectedContent)}</textarea>
 
         const onDragStart = (e) => {
             if (!header || !header.contains(e.target)) return;
+            if (e.target.closest && e.target.closest('button')) return;
             dragging = true;
             const rect = dialog.getBoundingClientRect();
             startX = e.clientX;
@@ -3533,6 +4107,7 @@ ${escapeHtml(selectedContent)}</textarea>
 
         let hideTimer = null;
         let initialized = false;
+        let editing = false;
 
         cleanupHandlers = () => {
             document.removeEventListener('click', onOutsideClick, true);
@@ -3566,7 +4141,7 @@ ${escapeHtml(selectedContent)}</textarea>
         };
 
         const onLeave = () => {
-            if (!pinned || !initialized) return;
+            if (!pinned || !initialized || editing) return;
             if (hideTimer) clearTimeout(hideTimer);
             hideTimer = setTimeout(hideWindow, 2000);
         };
@@ -3683,6 +4258,33 @@ ${escapeHtml(selectedContent)}</textarea>
         };
 
         renderTabs();
+
+        // 标题旁的设置按钮：点击编辑当前剪贴板对应的 Issue
+        const settingsBtn = dialog.querySelector('.cnb-clipwin-settings');
+        if (settingsBtn) {
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const issueNum = issueList[currentIssueIndex];
+                if (!issueNum) {
+                    notifyUser('未配置剪贴板位置');
+                    return;
+                }
+                editing = true;
+                openClipboardIssueEditor(
+                    issueNum,
+                    issueDataCache[currentIssueIndex],
+                    () => {
+                        // 保存成功后清空缓存并重新加载最新内容
+                        delete issueDataCache[currentIssueIndex];
+                        loadIssue(issueNum, currentIssueIndex);
+                    },
+                    () => {
+                        editing = false;
+                        showWindow();
+                    }
+                );
+            });
+        }
 
         // 恢复上次的窗口位置
         try {

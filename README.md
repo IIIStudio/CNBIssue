@@ -77,3 +77,6 @@ B站演示：https://www.bilibili.com/video/BV1AocxzPEr3/
 ### 启用方法
 在设置中填写剪贴板位置（Issue 编号），例如：2
 对应格式：`https://cnb.cool/IIIStudio/Greasemonkey/CNBIssue/-/issues/2`
+
+### 编辑剪贴板内容
+剪贴板窗口标题旁的齿轮按钮可打开编辑弹窗：按「标签 + 内容块」方式编辑（支持「+ 添加标签」「+ 添加内容」及逐项删除），保存时自动转换为 Markdown 更新该 Issue，窗口随后自动刷新。
