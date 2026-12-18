@@ -61,8 +61,8 @@
 
     // 筛选标签按钮样式（创建弹窗与 Issue 列表共用，胶囊风格）
     const CNB_FILTER_BTN_CSS = `
-        .cnb-issue-dialog .cnb-issue-filter { display:flex !important; flex-wrap:wrap !important; gap:4px !important; }
-        .cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn {
+        #cnb-issue-dialog .cnb-issue-filter { display:flex !important; flex-wrap:wrap !important; gap:4px !important; }
+        #cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn {
             display: inline-flex !important;
             align-items: center !important;
             gap: 4px !important;
@@ -81,18 +81,18 @@
             cursor: pointer !important;
             user-select: none !important;
         }
-        .cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn:hover {
+        #cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn:hover {
             background: #f6f8fa !important;
             border-color: #afb8c1 !important;
             box-shadow: 0 1px 0 rgba(27,31,36,0.06) !important;
         }
-        .cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn.active {
+        #cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn.active {
             background: #0366d6 !important;
             border-color: #0256b9 !important;
             color: #fff !important;
             box-shadow: 0 1px 0 rgba(27,31,36,0.05) !important;
         }
-        .cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn.pressed {
+        #cnb-issue-dialog .cnb-issue-filter .cnb-issue-filter-btn.pressed {
             transform: translateY(1px) scale(0.98) !important;
             box-shadow: 0 1px 0 rgba(27,31,36,0.08) !important;
         }
@@ -119,7 +119,7 @@
             user-select: none;
         }
         .cnb-issue-chip:hover { background: #000; color: #fff; }
-        .cnb-issue-dialog .cnb-attach-row {
+        #cnb-issue-dialog .cnb-attach-row {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -221,7 +221,10 @@
     function injectStyles() {
         // 弹窗 / 选择模式 / 加载动画
         addStyleOnce('base-dialog', `
-        .cnb-issue-dialog {
+        #cnb-issue-dialog {
+            /* 弹窗统一固定宽度，集中在此处调整 */
+            --cnb-dialog-width: 840px;
+            box-sizing: border-box !important;
             position: fixed !important;
             top: 50% !important;
             left: 50% !important;
@@ -232,12 +235,13 @@
             padding: 10px 12px !important;
             z-index: 2147483641 !important;
             box-shadow: 4px 4px 0 #000 !important;
-            min-width: 500px !important;
-            max-width: 90vw !important;
+            width: min(var(--cnb-dialog-width), 92vw) !important;
+            min-width: 0 !important;
+            max-width: 92vw !important;
             max-height: 80vh !important;
             overflow: auto !important;
         }
-        .cnb-issue-dialog h3 {
+        #cnb-issue-dialog h3 {
             margin: 0 0 6px 0;
             color: #000;
             font-size: 14px;
@@ -245,7 +249,7 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        .cnb-issue-dialog textarea {
+        #cnb-issue-dialog textarea {
             width: 100%;
             height: 200px;
             margin: 4px 0;
@@ -260,11 +264,11 @@
             color: #000;
             box-shadow: none;
         }
-        .cnb-issue-dialog textarea:focus {
+        #cnb-issue-dialog textarea:focus {
             outline: none;
             border-color: #000;
         }
-        .cnb-issue-dialog input {
+        #cnb-issue-dialog input {
             width: 100%;
             margin: 4px 0;
             padding: 6px 8px;
@@ -274,7 +278,7 @@
             color: #000;
             box-shadow: none;
         }
-        .cnb-issue-dialog input:focus {
+        #cnb-issue-dialog input:focus {
             outline: none;
             border-color: #000;
         }
@@ -284,7 +288,7 @@
             gap: 6px;
             margin-top: 8px;
         }
-        .cnb-issue-overlay {
+        #cnb-issue-overlay {
             position: fixed;
             top: 0;
             left: 0;
@@ -316,7 +320,7 @@
             outline: 4px solid #000 !important;
             background-color: rgba(0, 0, 0, 0.12) !important;
         }
-        .cnb-selection-tooltip {
+        #cnb-selection-tooltip {
             position: fixed;
             top: 10px;
             left: 50%;
@@ -331,7 +335,7 @@
             font-weight: 500;
             box-shadow: 3px 3px 0 rgba(0,0,0,0.5);
         }
-        .cnb-selection-tooltip button {
+        #cnb-selection-tooltip button {
             margin-left: 10px;
             padding: 1px 12px;
             background: #fff;
@@ -341,7 +345,7 @@
             cursor: pointer;
             transition: all 0.1s ease;
         }
-        .cnb-selection-tooltip button:hover {
+        #cnb-selection-tooltip button:hover {
             background: #000;
             color: #fff;
         }
@@ -354,7 +358,7 @@
 
         // Dock / Toast
         addStyleOnce('base-dock', `
-        .cnb-dock {
+        #cnb-dock {
             position: fixed !important;
             left: -200px !important;
             right: auto !important;
@@ -379,14 +383,14 @@
             visibility: hidden;
             pointer-events: none;
         }
-        .cnb-dock:hover,
-        .cnb-dock.cnb-dock--visible {
+        #cnb-dock:hover,
+        #cnb-dock.cnb-dock--visible {
             left: 0 !important;
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
         }
-        .cnb-dock .cnb-dock-btn {
+        #cnb-dock .cnb-dock-btn {
             position: static !important;
             display: inline-flex !important;
             align-items: center !important;
@@ -405,16 +409,16 @@
             cursor: pointer !important;
             transition: all 0.1s ease !important;
         }
-        .cnb-dock .cnb-dock-btn:hover {
+        #cnb-dock .cnb-dock-btn:hover {
             background: #000;
             color: #fff;
         }
-        .cnb-dock .cnb-dock-btn:active {
+        #cnb-dock .cnb-dock-btn:active {
             transform: translate(1px, 1px);
         }
 
         /* 右下角结果提示（Toast）：显示后向右滑出消失 */
-        .cnb-toast {
+        #cnb-toast {
             position: fixed !important;
             right: 16px !important;
             bottom: 16px !important;
@@ -441,23 +445,23 @@
             opacity: 0 !important;
             transition: transform .28s ease, opacity .28s ease !important;
         }
-        .cnb-toast.cnb-toast--show {
+        #cnb-toast.cnb-toast--show {
             transform: translateX(0) !important;
             opacity: 1 !important;
         }
-        .cnb-toast.cnb-toast--hide {
+        #cnb-toast.cnb-toast--hide {
             transform: translateX(120%) !important;
             opacity: 0 !important;
         }
-        .cnb-toast .cnb-toast-title {
+        #cnb-toast .cnb-toast-title {
             font-weight: 700 !important;
         }
-        .cnb-toast a.cnb-toast-link {
+        #cnb-toast a.cnb-toast-link {
             color: #000 !important;
             text-decoration: underline !important;
             cursor: pointer !important;
         }
-        .cnb-toast a.cnb-toast-link:hover {
+        #cnb-toast a.cnb-toast-link:hover {
             color: #666 !important;
         }
     `);
@@ -465,8 +469,8 @@
         // 控件重置 / 开关 / 滚动条
         addStyleOnce('base-controls', `
         /* 对话框内全局样式重置 */
-        .cnb-issue-dialog,
-        .cnb-issue-dialog * {
+        #cnb-issue-dialog,
+        #cnb-issue-dialog * {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
             text-align: left !important;
             letter-spacing: normal !important;
@@ -474,12 +478,12 @@
         }
 
         /* 对话框内标签统一字号 */
-        .cnb-issue-dialog label {
+        #cnb-issue-dialog label {
             font-size: 13px !important;
         }
 
-        .cnb-issue-dialog input.cnb-control,
-        .cnb-issue-dialog textarea.cnb-control {
+        #cnb-issue-dialog input.cnb-control,
+        #cnb-issue-dialog textarea.cnb-control {
             box-sizing: border-box !important;
             width: 100% !important;
             margin: 4px 0 !important;
@@ -496,19 +500,19 @@
             transition: all 0.1s ease !important;
             height: 30px !important;
         }
-        .cnb-issue-dialog textarea.cnb-control {
+        #cnb-issue-dialog textarea.cnb-control {
             min-height: 180px !important;
             resize: vertical !important;
             font-family: 'Monaco','Menlo','Ubuntu Mono',monospace !important;
             font-size: 12px !important;
             line-height: 1.4 !important;
         }
-        .cnb-issue-dialog input.cnb-control:focus,
-        .cnb-issue-dialog textarea.cnb-control:focus {
+        #cnb-issue-dialog input.cnb-control:focus,
+        #cnb-issue-dialog textarea.cnb-control:focus {
             border-color: #000 !important;
         }
         /* 仅底部操作按钮生效，避免影响设置区的小按钮与"×" */
-        .cnb-issue-dialog .cnb-issue-dialog-buttons > button {
+        #cnb-issue-dialog .cnb-issue-dialog-buttons > button {
             padding: 4px 12px !important;
             border: 2px solid #000 !important;
             border-radius: 0 !important;
@@ -520,7 +524,7 @@
             color: #000 !important;
             box-shadow: 2px 2px 0 #000 !important;
         }
-        .cnb-issue-dialog .cnb-issue-dialog-buttons > button:active {
+        #cnb-issue-dialog .cnb-issue-dialog-buttons > button:active {
             transform: translate(2px, 2px) !important;
             box-shadow: none !important;
         }
@@ -672,7 +676,7 @@
             flex-wrap: wrap !important;
             gap: 6px !important;
         }
-        .cnb-issue-dialog a.cnb-link-btn {
+        #cnb-issue-dialog a.cnb-link-btn {
             display: inline !important;
             padding: 0 !important;
             border: none !important;
@@ -685,12 +689,12 @@
             cursor: pointer !important;
             transition: color 0.1s ease !important;
         }
-        .cnb-issue-dialog a.cnb-link-btn:hover {
+        #cnb-issue-dialog a.cnb-link-btn:hover {
             color: #666 !important;
             text-decoration: underline !important;
         }
         /* 设置页标题右侧：区域切换开关 */
-        .cnb-issue-dialog .cnb-region-toggle {
+        #cnb-issue-dialog .cnb-region-toggle {
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -707,7 +711,7 @@
             cursor: pointer !important;
             transition: all 0.1s ease !important;
         }
-        .cnb-issue-dialog .cnb-region-toggle:hover {
+        #cnb-issue-dialog .cnb-region-toggle:hover {
             background: #fff !important;
             color: #000 !important;
         }
@@ -769,7 +773,7 @@
         }
 
         /* Issue号输入框样式 - 覆盖全局的 width: 100% */
-        .cnb-issue-dialog input.cnb-issue-number-input {
+        #cnb-issue-dialog input.cnb-issue-number-input {
             width: 90px !important;
             margin-left: 8px !important;
             height: 28px !important;
@@ -820,36 +824,36 @@
         }
 
         /* 统一滚动条样式 - 扁平黑白配色 */
-        .cnb-issue-dialog, .cnb-issue-list, .cnb-clipwin, .cnb-clipwin-content, .cnb-clipwin-body {
+        #cnb-issue-dialog, .cnb-issue-list, #cnb-clipwin, .cnb-clipwin-content, .cnb-clipwin-body {
             scrollbar-width: thin;
             scrollbar-color: #000 #f5f5f5;
         }
-        .cnb-issue-dialog::-webkit-scrollbar,
+        #cnb-issue-dialog::-webkit-scrollbar,
         .cnb-issue-list::-webkit-scrollbar,
-        .cnb-clipwin::-webkit-scrollbar,
+        #cnb-clipwin::-webkit-scrollbar,
         .cnb-clipwin-content::-webkit-scrollbar,
         .cnb-clipwin-body::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
-        .cnb-issue-dialog::-webkit-scrollbar-track,
+        #cnb-issue-dialog::-webkit-scrollbar-track,
         .cnb-issue-list::-webkit-scrollbar-track,
-        .cnb-clipwin::-webkit-scrollbar-track,
+        #cnb-clipwin::-webkit-scrollbar-track,
         .cnb-clipwin-content::-webkit-scrollbar-track,
         .cnb-clipwin-body::-webkit-scrollbar-track {
             background: #f5f5f5;
         }
-        .cnb-issue-dialog::-webkit-scrollbar-thumb,
+        #cnb-issue-dialog::-webkit-scrollbar-thumb,
         .cnb-issue-list::-webkit-scrollbar-thumb,
-        .cnb-clipwin::-webkit-scrollbar-thumb,
+        #cnb-clipwin::-webkit-scrollbar-thumb,
         .cnb-clipwin-content::-webkit-scrollbar-thumb,
         .cnb-clipwin-body::-webkit-scrollbar-thumb {
             background: #000;
             border-radius: 0;
         }
-        .cnb-issue-dialog::-webkit-scrollbar-thumb:hover,
+        #cnb-issue-dialog::-webkit-scrollbar-thumb:hover,
         .cnb-issue-list::-webkit-scrollbar-thumb:hover,
-        .cnb-clipwin::-webkit-scrollbar-thumb:hover,
+        #cnb-clipwin::-webkit-scrollbar-thumb:hover,
         .cnb-clipwin-content::-webkit-scrollbar-thumb:hover,
         .cnb-clipwin-body::-webkit-scrollbar-thumb:hover {
             background: #333;
@@ -1127,7 +1131,7 @@
         // 避免在输入编辑时触发；对话框/遮罩存在时也不触发
         if (!HOTKEY_ENABLED) return;
         if (isEditableTarget(e.target)) return;
-        if (document.querySelector('.cnb-issue-dialog') || document.querySelector('.cnb-issue-overlay')) return;
+        if (document.querySelector('#cnb-issue-dialog') || document.querySelector('#cnb-issue-overlay')) return;
         if (!state.selecting && matchesHotkey(e, START_HOTKEY)) {
             e.preventDefault();
             startAreaSelection();
@@ -1136,7 +1140,7 @@
 
     // 根据当前区域配置的“剪贴板位置”同步 Dock 上的“剪贴板”按钮
     function syncDockClipboardButton() {
-        const dock = document.querySelector('.cnb-dock');
+        const dock = document.querySelector('#cnb-dock');
         if (!dock) return;
         let clipIssue = '';
         try {
@@ -1163,6 +1167,7 @@
     // 创建左侧贴边 Dock
     function createFloatingButton() {
         const dock = document.createElement('div');
+        dock.id = 'cnb-dock';
         dock.className = 'cnb-dock';
 
         const addButton = (label, onClick) => {
@@ -1313,7 +1318,7 @@
         if (!state.selecting) return;
 
         const element = e.target;
-        if (!state.selectedElements.has(element) && !element.closest('.cnb-dock')) {
+        if (!state.selectedElements.has(element) && !element.closest('#cnb-dock')) {
             // 移除之前的高亮
             const previousHighlight = document.querySelector('.cnb-selection-hover');
             if (previousHighlight) {
@@ -1428,9 +1433,11 @@
         closeModal(name);
 
         const overlay = document.createElement('div');
+        overlay.id = opt.overlayId || 'cnb-issue-overlay';
         overlay.className = opt.overlayClass || 'cnb-issue-overlay';
 
         const dialog = document.createElement('div');
+        dialog.id = opt.id || 'cnb-issue-dialog';
         dialog.className = opt.className || 'cnb-issue-dialog';
         if (opt.html) dialog.innerHTML = opt.html;
         if (opt.cssText) dialog.style.cssText = opt.cssText;
@@ -2081,7 +2088,7 @@
                 y,
                 width,
                 height,
-                ignoreElements: el => !!(el.closest && el.closest('.cnb-issue-dialog, .cnb-issue-overlay'))
+                ignoreElements: el => !!(el.closest && el.closest('#cnb-issue-dialog, #cnb-issue-overlay'))
             });
 
             return await new Promise((resolve, reject) => {
@@ -2167,7 +2174,7 @@ ${escapeHtml(selectedContent)}</textarea>
                             <span class="cnb-toggle-slider"></span>
                         </label>
                         <span class="cnb-hint" style="margin-right: 8px;">修改Issue</span>
-                        <input class="cnb-control cnb-issue-number-input" type="number" id="cnb-issue-number" placeholder="Issue号" style="width: 80px; display: none; margin-left: 8px;">
+                        <input class="cnb-control cnb-issue-number-input" type="number" id="cnb-issue-number" placeholder="Issue号" style="display: none;">
                     </div>
                     <div class="cnb-image-upload-toggle" style="margin: 0;">
                         <label class="cnb-toggle-switch">
@@ -2223,7 +2230,7 @@ ${escapeHtml(selectedContent)}</textarea>
                     <span class="cnb-toggle-slider"></span>
                 </label>
                 <span class="cnb-hint" style="margin-right: 8px;">修改Issue</span>
-                <input class="cnb-control cnb-issue-number-input" type="number" id="cnb-issue-number" placeholder="Issue号" style="width: 80px; display: none; margin-left: 8px;">
+                <input class="cnb-control cnb-issue-number-input" type="number" id="cnb-issue-number" placeholder="Issue号" style="display: none;">
                 <label class="cnb-toggle-switch" style="margin-left: 12px;">
                     <input type="checkbox" id="cnb-comment-toggle">
                     <span class="cnb-toggle-slider"></span>
@@ -2916,8 +2923,7 @@ ${escapeHtml(selectedContent)}</textarea>
                 <div id="cnb-issue-filter" class="cnb-issue-filter" style="margin:4px 0;"></div>
                 <div id="cnb-issue-list" style="height:55vh; overflow:auto; border:2px solid #000; border-radius:0;"></div>
             `,
-            // 固定对话框尺寸，防止点击筛选按钮时窗口抖动
-            cssText: 'width:840px;max-width:840px;',
+            // 宽度沿用弹窗统一样式（#cnb-issue-dialog），避免筛选时窗口抖动
             escClose: true
         });
         const { dialog, close } = modal;
@@ -3016,11 +3022,13 @@ ${escapeHtml(selectedContent)}</textarea>
     // 剪贴板窗口样式
     function injectClipboardStyles() {
         addStyleOnce('clipwin-base', `
-            .cnb-clipwin {
+            #cnb-clipwin {
+                /* 剪贴板小窗固定宽度，集中在此处调整 */
+                --cnb-clipwin-width: 320px;
                 position: fixed;
                 left: 50%; top: 50%;
                 transform: translate(-50%, -50%);
-                width: min(320px, 92vw);
+                width: min(var(--cnb-clipwin-width), 92vw);
                 max-height: 80vh;
                 display: flex; flex-direction: column;
                 background: #ffffff;
@@ -3094,7 +3102,7 @@ ${escapeHtml(selectedContent)}</textarea>
             .cnb-clipwin-pin:hover svg { fill: rgba(255, 255, 255, 0.8); }
             .menuBar-Btn_Icon-pin.isActive { fill: #2ea043 !important; }
             .cnb-clipwin-content { padding: 5px; overflow: auto; }
-            .cnb-clipwin-tabs {
+            #cnb-clipwin-tabs {
                 position: fixed;
                 display: flex;
                 flex-direction: column;
@@ -3173,23 +3181,23 @@ ${escapeHtml(selectedContent)}</textarea>
         `);
 
         addStyleOnce('clipwin-scrollbar', `
-            .cnb-clipwin, .cnb-clipwin-content, .cnb-clipwin-body, .cnb-clipwin-body pre {
+            #cnb-clipwin, .cnb-clipwin-content, .cnb-clipwin-body, .cnb-clipwin-body pre {
                 scrollbar-width: thin;
                 scrollbar-color: #000 #f5f5f5;
             }
-            .cnb-clipwin::-webkit-scrollbar,
+            #cnb-clipwin::-webkit-scrollbar,
             .cnb-clipwin-content::-webkit-scrollbar,
             .cnb-clipwin-body::-webkit-scrollbar,
             .cnb-clipwin-body pre::-webkit-scrollbar { width: 8px; height: 8px; }
-            .cnb-clipwin::-webkit-scrollbar-track,
+            #cnb-clipwin::-webkit-scrollbar-track,
             .cnb-clipwin-content::-webkit-scrollbar-track,
             .cnb-clipwin-body::-webkit-scrollbar-track,
             .cnb-clipwin-body pre::-webkit-scrollbar-track { background: #f5f5f5; }
-            .cnb-clipwin::-webkit-scrollbar-thumb,
+            #cnb-clipwin::-webkit-scrollbar-thumb,
             .cnb-clipwin-content::-webkit-scrollbar-thumb,
             .cnb-clipwin-body::-webkit-scrollbar-thumb,
             .cnb-clipwin-body pre::-webkit-scrollbar-thumb { background: #000; border-radius: 0; }
-            .cnb-clipwin::-webkit-scrollbar-thumb:hover,
+            #cnb-clipwin::-webkit-scrollbar-thumb:hover,
             .cnb-clipwin-content::-webkit-scrollbar-thumb:hover,
             .cnb-clipwin-body::-webkit-scrollbar-thumb:hover,
             .cnb-clipwin-body pre::-webkit-scrollbar-thumb:hover { background: #333; }
@@ -3261,11 +3269,8 @@ ${escapeHtml(selectedContent)}</textarea>
 
         addStyleOnce('clipwin-edit-dialog', `
             .cnb-clipwin-edit-overlay { z-index: 2147483646 !important; }
-            .cnb-issue-dialog.cnb-clipwin-edit-dialog {
+            #cnb-issue-dialog.cnb-clipwin-edit-dialog {
                 z-index: 2147483647 !important;
-                width: min(720px, 92vw) !important;
-                min-width: 0 !important;
-                max-width: 92vw !important;
                 max-height: 86vh !important;
                 padding: 0 !important;
                 display: flex !important;
@@ -3335,14 +3340,14 @@ ${escapeHtml(selectedContent)}</textarea>
                 justify-content: space-between;
                 gap: 10px;
             }
-            .cnb-issue-dialog .cnb-clip-edit-label {
+            #cnb-issue-dialog .cnb-clip-edit-label {
                 font-size: 11px !important;
                 font-weight: 700 !important;
                 letter-spacing: 0.6px;
                 color: #777;
                 text-transform: uppercase;
             }
-            .cnb-issue-dialog .cnb-clip-edit-add-tag {
+            #cnb-issue-dialog .cnb-clip-edit-add-tag {
                 flex-shrink: 0;
                 padding: 3px 10px;
                 border: 1px solid #000;
@@ -3354,11 +3359,11 @@ ${escapeHtml(selectedContent)}</textarea>
                 cursor: pointer;
                 transition: all 0.12s ease;
             }
-            .cnb-issue-dialog .cnb-clip-edit-add-tag:hover {
+            #cnb-issue-dialog .cnb-clip-edit-add-tag:hover {
                 background: #000;
                 color: #fff;
             }
-            .cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control {
+            #cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control {
                 height: 36px !important;
                 padding: 6px 10px !important;
                 border: 1px solid #d9d9d9 !important;
@@ -3367,7 +3372,7 @@ ${escapeHtml(selectedContent)}</textarea>
                 font-size: 13px !important;
                 transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
             }
-            .cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control:focus {
+            #cnb-issue-dialog.cnb-clipwin-edit-dialog input.cnb-control:focus {
                 border-color: #000 !important;
                 box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08) !important;
             }
@@ -3397,7 +3402,7 @@ ${escapeHtml(selectedContent)}</textarea>
                 align-items: center;
                 gap: 6px;
             }
-            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name {
+            #cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name {
                 flex: 1 1 auto;
                 width: auto !important;
                 min-width: 0;
@@ -3411,11 +3416,11 @@ ${escapeHtml(selectedContent)}</textarea>
                 font-weight: 700 !important;
                 color: #111 !important;
             }
-            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:hover {
+            #cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:hover {
                 background: #fff !important;
                 border-color: #e0e0e0 !important;
             }
-            .cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:focus {
+            #cnb-issue-dialog .cnb-clip-edit-section-head input.cnb-control.cnb-clip-edit-section-name:focus {
                 background: #fff !important;
                 border-color: #000 !important;
                 box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06) !important;
@@ -3425,7 +3430,7 @@ ${escapeHtml(selectedContent)}</textarea>
                 align-items: flex-start;
                 gap: 4px;
             }
-            .cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input {
+            #cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input {
                 flex: 1 1 auto;
                 width: auto !important;
                 min-width: 0;
@@ -3443,11 +3448,11 @@ ${escapeHtml(selectedContent)}</textarea>
                 overflow: hidden;
                 transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
             }
-            .cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input:focus {
+            #cnb-issue-dialog.cnb-clipwin-edit-dialog textarea.cnb-control.cnb-clip-edit-item-input:focus {
                 border-color: #000 !important;
                 box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08) !important;
             }
-            .cnb-issue-dialog .cnb-clip-edit-del {
+            #cnb-issue-dialog .cnb-clip-edit-del {
                 flex-shrink: 0;
                 display: inline-flex;
                 align-items: center;
@@ -3462,21 +3467,21 @@ ${escapeHtml(selectedContent)}</textarea>
                 box-shadow: none;
                 transition: all 0.12s ease;
             }
-            .cnb-issue-dialog .cnb-clip-edit-del:hover {
+            #cnb-issue-dialog .cnb-clip-edit-del:hover {
                 background: #f0f0f0;
                 color: #000;
                 border-color: #e0e0e0;
             }
-            .cnb-issue-dialog .cnb-clip-edit-del-section {
+            #cnb-issue-dialog .cnb-clip-edit-del-section {
                 height: 28px;
                 padding: 0 8px;
             }
-            .cnb-issue-dialog .cnb-clip-edit-del-item {
+            #cnb-issue-dialog .cnb-clip-edit-del-item {
                 width: 28px;
                 height: 32px;
                 font-size: 16px;
             }
-            .cnb-issue-dialog .cnb-clip-edit-add-item {
+            #cnb-issue-dialog .cnb-clip-edit-add-item {
                 align-self: flex-start;
                 padding: 4px 12px;
                 border: 1px dashed #bbb;
@@ -3488,7 +3493,7 @@ ${escapeHtml(selectedContent)}</textarea>
                 cursor: pointer;
                 transition: all 0.12s ease;
             }
-            .cnb-issue-dialog .cnb-clip-edit-add-item:hover {
+            #cnb-issue-dialog .cnb-clip-edit-add-item:hover {
                 border-style: solid;
                 border-color: #000;
                 background: #fff;
@@ -3504,14 +3509,14 @@ ${escapeHtml(selectedContent)}</textarea>
                 border-top: 1px solid #eee;
                 background: #fafafa;
             }
-            .cnb-issue-dialog .cnb-clip-edit-tip {
+            #cnb-issue-dialog .cnb-clip-edit-tip {
                 font-size: 11px !important;
                 color: #999;
             }
-            .cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons {
+            #cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons {
                 margin-top: 0 !important;
             }
-            .cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons > button {
+            #cnb-issue-dialog .cnb-clip-edit-footer .cnb-issue-dialog-buttons > button {
                 padding: 6px 16px !important;
             }
         `);
@@ -3994,13 +3999,14 @@ ${escapeHtml(selectedContent)}</textarea>
 
         // 标签容器（窗口左侧），随窗口一起创建与销毁
         const tabsContainer = document.createElement('div');
-        tabsContainer.className = 'cnb-clipwin-tabs';
+        tabsContainer.id = 'cnb-clipwin-tabs';
         tabsContainer.style.display = 'none';
 
         // 关闭时需要解绑的全局事件与定时器
         let cleanupHandlers = () => {};
 
         const modal = openModal('clipboard', {
+            id: 'cnb-clipwin',
             className: 'cnb-clipwin',
             noOverlay: true,
             escClose: true,
@@ -4334,11 +4340,12 @@ ${escapeHtml(selectedContent)}</textarea>
     function showResultToast(opts) {
         const o = opts || {};
         try {
-            const old = document.querySelector('.cnb-toast');
+            const old = document.querySelector('#cnb-toast');
             if (old) old.remove();
         } catch (_) {}
 
         const el = document.createElement('div');
+        el.id = 'cnb-toast';
         el.className = 'cnb-toast';
 
         const prefix = document.createElement('span');
